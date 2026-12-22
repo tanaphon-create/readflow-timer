@@ -1,0 +1,32 @@
+{
+  "name": "อ่านเพลิน (ReadFlow) — จับเวลาอ่านหนังสือ & คลื่นเสียงช่วยจำ",
+  "short_name": "อ่านเพลิน",
+  "description": "ระบบจับเวลาอ่านหนังสือ พักสายตา พร้อมคลื่นเสียงสมองช่วยให้จำง่าย โฟกัสลึก และสมุดบันทึกช่วยจำ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111622",
+  "theme_color": "#111622",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

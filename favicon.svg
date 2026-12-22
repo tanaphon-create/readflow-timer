@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#132A24"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- Timer Subtle Halo -->
+  <circle cx="256" cy="248" r="168" fill="none" stroke="rgba(253,230,138,0.14)" stroke-width="14"/>
+  <path d="M 256 80 A 168 168 0 1 1 110 332" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round"/>
+  <!-- Brainwave Sound Arcs -->
+  <path d="M 196 156 Q 256 124 316 156" fill="none" stroke="url(#mint)" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
+  <path d="M 216 182 Q 256 160 296 182" fill="none" stroke="url(#mint)" stroke-width="9" stroke-linecap="round" opacity="0.7"/>
+  <!-- Open Book -->
+  <path d="M 256 232 C 222 212 174 212 142 224 L 142 332 C 174 320 222 320 256 342 C 290 320 338 320 370 332 L 370 224 C 338 212 290 212 256 232 Z" fill="#FFFBEB" opacity="0.96"/>
+  <line x1="256" y1="232" x2="256" y2="342" stroke="#D97706" stroke-width="8" stroke-linecap="round"/>
+  <!-- Book Page Lines -->
+  <path d="M 166 254 Q 204 246 234 258" fill="none" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 166 280 Q 204 272 234 284" fill="none" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 278 258 Q 308 246 346 254" fill="none" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 278 284 Q 308 272 346 280" fill="none" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+</svg>
