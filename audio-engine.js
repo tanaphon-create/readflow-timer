@@ -22,14 +22,16 @@ class ReadFlowAudioEngine {
     this.brainwaveVolume = 0.28;
     this.brainwaveNodes = null;
 
-    // 6 Ambient Channels default levels
+    // 8 Ambient Channels default levels
     this.channelLevels = {
       rain: 0.45,
       brown: 0.20,
       wind: 0.0,
       fire: 0.0,
       stream: 0.0,
-      pad: 0.30
+      pad: 0.30,
+      keyboard: 0.0,
+      epiano: 0.0
     };
 
     this.channels = {};
@@ -90,7 +92,15 @@ class ReadFlowAudioEngine {
         subtitle: 'Alpha 10Hz + ฝนพรำ + ดนตรีคลอ',
         brainwave: 'alpha',
         brainwaveVolume: 0.28,
-        channels: { rain: 0.45, brown: 0.18, wind: 0.0, fire: 0.0, stream: 0.0, pad: 0.32 }
+        channels: { rain: 0.45, brown: 0.18, wind: 0.0, fire: 0.0, stream: 0.0, pad: 0.32, keyboard: 0.0, epiano: 0.0 }
+      },
+      {
+        id: 'study-with-me',
+        name: '⌨️ นั่งอ่านเป็นเพื่อน (Study With Me)',
+        subtitle: 'Alpha 10Hz + พิมพ์คีย์บอร์ด + เปียโน Lo-Fi',
+        brainwave: 'alpha',
+        brainwaveVolume: 0.25,
+        channels: { rain: 0.22, brown: 0.12, wind: 0.0, fire: 0.0, stream: 0.0, pad: 0.14, keyboard: 0.58, epiano: 0.36 }
       },
       {
         id: 'rainy-library',
@@ -98,7 +108,7 @@ class ReadFlowAudioEngine {
         subtitle: 'Alpha 10Hz + ฝนพรำ + เตาผิงอุ่น',
         brainwave: 'alpha',
         brainwaveVolume: 0.22,
-        channels: { rain: 0.52, brown: 0.15, wind: 0.0, fire: 0.42, stream: 0.0, pad: 0.15 }
+        channels: { rain: 0.52, brown: 0.15, wind: 0.0, fire: 0.42, stream: 0.0, pad: 0.15, keyboard: 0.0, epiano: 0.0 }
       },
       {
         id: 'deep-shield',
@@ -106,7 +116,7 @@ class ReadFlowAudioEngine {
         subtitle: 'SMR 14Hz + คลื่นทุ้ม Brown + สายลม',
         brainwave: 'smr',
         brainwaveVolume: 0.30,
-        channels: { rain: 0.0, brown: 0.65, wind: 0.28, fire: 0.0, stream: 0.0, pad: 0.20 }
+        channels: { rain: 0.0, brown: 0.65, wind: 0.28, fire: 0.0, stream: 0.0, pad: 0.20, keyboard: 0.0, epiano: 0.0 }
       },
       {
         id: 'forest-stream',
@@ -114,23 +124,23 @@ class ReadFlowAudioEngine {
         subtitle: 'Alpha 10Hz + ลำธาร + ลมใบไม้',
         brainwave: 'alpha',
         brainwaveVolume: 0.24,
-        channels: { rain: 0.0, brown: 0.08, wind: 0.38, fire: 0.0, stream: 0.50, pad: 0.22 }
+        channels: { rain: 0.0, brown: 0.08, wind: 0.38, fire: 0.0, stream: 0.50, pad: 0.22, keyboard: 0.0, epiano: 0.0 }
       },
       {
         id: 'night-review',
         name: '🌙 ทบทวนความจำก่อนนอน',
-        subtitle: 'Theta 6Hz + เตาผิงอุ่น + Zen Pad',
+        subtitle: 'Theta 6Hz + เตาผิงอุ่น + เปียโน Lo-Fi',
         brainwave: 'theta',
         brainwaveVolume: 0.25,
-        channels: { rain: 0.18, brown: 0.14, wind: 0.0, fire: 0.36, stream: 0.0, pad: 0.42 }
+        channels: { rain: 0.16, brown: 0.12, wind: 0.0, fire: 0.34, stream: 0.0, pad: 0.28, keyboard: 0.0, epiano: 0.34 }
       },
       {
         id: 'exam-recall',
         name: '⚡ ทวนข้อสอบเร่งด่วน',
-        subtitle: 'Gamma 40Hz + Brown Noise + ฝนเบาๆ',
+        subtitle: 'Gamma 40Hz + Brown Noise + คีย์บอร์ดเบาๆ',
         brainwave: 'gamma',
         brainwaveVolume: 0.24,
-        channels: { rain: 0.25, brown: 0.48, wind: 0.0, fire: 0.0, stream: 0.0, pad: 0.18 }
+        channels: { rain: 0.20, brown: 0.46, wind: 0.0, fire: 0.0, stream: 0.0, pad: 0.16, keyboard: 0.28, epiano: 0.0 }
       }
     ];
   }
@@ -293,6 +303,145 @@ class ReadFlowAudioEngine {
       R[fireLen - 1 - i] *= s;
     }
     this.buffers.fire = fireBuf;
+
+    // 4. Creamy Thocky Mechanical Keyboard Typing ASMR (18s organic human cadence)
+    const kbDur = 18;
+    const kbLen = sr * kbDur;
+    const kbBuf = this.ctx.createBuffer(2, kbLen, sr);
+    const kbL = kbBuf.getChannelData(0);
+    const kbR = kbBuf.getChannelData(1);
+
+    const addStrokeImpulse = (timeSec, fStart, fEnd, fMid, decayBody, pan, amp) => {
+      const startIdx = Math.floor(timeSec * sr);
+      const strokeSamples = Math.floor(sr * 0.055);
+      if (startIdx < 0 || startIdx + strokeSamples >= kbLen) return;
+
+      let phase = 0;
+      let lpNoise = 0;
+      const gainL = amp * Math.sqrt(0.5 * (1 - pan));
+      const gainR = amp * Math.sqrt(0.5 * (1 + pan));
+
+      for (let j = 0; j < strokeSamples; j++) {
+        const t = j / sr;
+        const attack = Math.min(1, t / 0.0012);
+        const instFreq = fEnd + (fStart - fEnd) * Math.exp(-t / 0.0075);
+        phase += (2 * Math.PI * instFreq) / sr;
+
+        // Creamy PBT/wooden deskmat bottom-out thock
+        const thock = Math.sin(phase) * Math.exp(-t / decayBody) * 0.64;
+        // Tactile POM stem soft knock
+        const knock = Math.sin(2 * Math.PI * fMid * t) * Math.exp(-t / 0.0042) * 0.24;
+        // Smooth keycap finger touch
+        lpNoise = lpNoise * 0.76 + (Math.random() * 2 - 1) * 0.24;
+        const touch = lpNoise * Math.exp(-t / 0.0034) * 0.26;
+
+        const sample = (thock + knock + touch) * attack;
+        kbL[startIdx + j] += sample * gainL;
+        kbR[startIdx + j] += sample * gainR;
+      }
+    };
+
+    const addKeystroke = (timeSec, kind) => {
+      const v = 0.46 + Math.random() * 0.22;
+      const pVar = Math.random();
+      if (kind === 'space') {
+        addStrokeImpulse(timeSec, 182 + pVar * 18, 88 + pVar * 10, 490 + pVar * 90, 0.0165, (Math.random() - 0.5) * 0.1, v * 1.12);
+        addStrokeImpulse(timeSec + 0.058 + Math.random() * 0.018, 260, 145, 760, 0.008, 0, v * 0.28);
+      } else if (kind === 'enter') {
+        addStrokeImpulse(timeSec, 208 + pVar * 20, 102 + pVar * 12, 600 + pVar * 110, 0.015, 0.24, v * 1.08);
+        addStrokeImpulse(timeSec + 0.055 + Math.random() * 0.02, 290, 165, 860, 0.008, 0.22, v * 0.26);
+      } else {
+        const pan = (Math.random() - 0.5) * 0.44;
+        addStrokeImpulse(timeSec, 255 + pVar * 68, 122 + pVar * 30, 820 + pVar * 440, 0.0115, pan, v);
+        addStrokeImpulse(timeSec + 0.044 + Math.random() * 0.022, 330 + pVar * 60, 185 + pVar * 25, 1080 + pVar * 320, 0.007, pan, v * 0.25);
+      }
+    };
+
+    // Simulate realistic human typing sentences with natural pauses
+    let cursor = 0.35;
+    let wordsInThought = 0;
+    let targetWords = 3 + Math.floor(Math.random() * 4);
+    while (cursor < kbDur - 1.1) {
+      const wordLen = 3 + Math.floor(Math.random() * 6);
+      for (let k = 0; k < wordLen && cursor < kbDur - 1.1; k++) {
+        addKeystroke(cursor, 'alpha');
+        cursor += 0.095 + Math.random() * 0.115;
+      }
+      wordsInThought += 1;
+      if (wordsInThought >= targetWords && cursor < kbDur - 1.1) {
+        addKeystroke(cursor + 0.05, 'enter');
+        cursor += 0.95 + Math.random() * 1.45; // Natural reading/thinking pause
+        wordsInThought = 0;
+        targetWords = 3 + Math.floor(Math.random() * 4);
+      } else if (cursor < kbDur - 1.1) {
+        addKeystroke(cursor + 0.02, 'space');
+        cursor += 0.19 + Math.random() * 0.18;
+      }
+    }
+    this.buffers.keyboard = kbBuf;
+
+    // 5. Warm Lo-Fi Electric Piano Keyboard (16s 60-BPM Rhodes progression in Fmaj9 / Dm9)
+    const epDur = 16;
+    const tailSec = 2.5;
+    const epLen = sr * epDur;
+    const epRawLen = sr * (epDur + tailSec);
+    const rawEpL = new Float32Array(epRawLen);
+    const rawEpR = new Float32Array(epRawLen);
+
+    const addRhodesNote = (startSec, freq, amp, panCenter) => {
+      const sIdx = Math.floor(startSec * sr);
+      const noteLen = Math.floor(sr * 3.4);
+      const tremRate = 2.2;
+      for (let j = 0; j < noteLen && sIdx + j < epRawLen; j++) {
+        const t = j / sr;
+        const attack = Math.min(1, t / 0.012);
+        // Subtle warm vintage tape wow
+        const vibrato = Math.sin(2 * Math.PI * 4.2 * t) * 0.0012;
+        const w = 2 * Math.PI * freq * (1 + vibrato) * t;
+
+        // Warm Rhodes fundamental + bell tine harmonics
+        const fund = Math.sin(w) * Math.exp(-t / 1.75);
+        const tine2 = Math.sin(2 * w) * Math.exp(-t / 0.62) * 0.20;
+        const tine3 = Math.sin(3 * w) * Math.exp(-t / 0.19) * 0.065;
+        const sig = (fund + tine2 + tine3) * attack * amp;
+
+        const autopan = Math.max(-0.85, Math.min(0.85, panCenter + Math.sin(2 * Math.PI * tremRate * t) * 0.25));
+        rawEpL[sIdx + j] += sig * (0.5 * (1 - autopan * 0.5));
+        rawEpR[sIdx + j] += sig * (0.5 * (1 + autopan * 0.5));
+      }
+    };
+
+    const progression = [
+      // Bar 1: Fmaj9
+      { time: 0.0, chord: [174.61, 220.00, 261.63, 329.63], melody: { time: 2.0, freq: 392.00 } },
+      // Bar 2: Dm9
+      { time: 4.0, chord: [146.83, 220.00, 261.63, 349.23], melody: { time: 6.1, freq: 329.63 } },
+      // Bar 3: Bbmaj7
+      { time: 8.0, chord: [116.54, 174.61, 220.00, 293.66], melody: { time: 10.2, freq: 261.63 } },
+      // Bar 4: C6/9
+      { time: 12.0, chord: [130.81, 196.00, 220.00, 293.66], melody: { time: 14.0, freq: 329.63 } }
+    ];
+
+    progression.forEach((bar) => {
+      bar.chord.forEach((f, idx) => {
+        // Gentle human finger roll across keys (38ms per voice)
+        addRhodesNote(bar.time + idx * 0.038, f, 0.16, (idx - 1.5) * 0.22);
+      });
+      if (bar.melody) {
+        addRhodesNote(bar.melody.time, bar.melody.freq, 0.14, 0.18);
+      }
+    });
+
+    // Fold 2.5s decay tail onto start for a mathematically seamless infinite loop
+    const epBuf = this.ctx.createBuffer(2, epLen, sr);
+    const epL = epBuf.getChannelData(0);
+    const epR = epBuf.getChannelData(1);
+    const tailSamples = Math.floor(sr * tailSec);
+    for (let i = 0; i < epLen; i++) {
+      epL[i] = rawEpL[i] + (i < tailSamples ? rawEpL[epLen + i] : 0);
+      epR[i] = rawEpR[i] + (i < tailSamples ? rawEpR[epLen + i] : 0);
+    }
+    this.buffers.epiano = epBuf;
   }
 
   _createLoopSource(buffer) {
@@ -526,6 +675,47 @@ class ReadFlowAudioEngine {
       gain.connect(this.soundscapeBus);
 
       this.channels.pad = { gain };
+    }
+
+    // 7. THOCKY KEYBOARD TYPING ASMR (เสียงพิมพ์คีย์บอร์ดนุ่มลึก Study With Me)
+    {
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(this.channelLevels.keyboard, now);
+
+      const src = this._createLoopSource(this.buffers.keyboard);
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(70, now);
+
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2650, now);
+      lp.Q.setValueAtTime(0.65, now);
+
+      src.connect(hp);
+      hp.connect(lp);
+      lp.connect(gain);
+      gain.connect(this.soundscapeBus);
+
+      this.channels.keyboard = { gain };
+    }
+
+    // 8. WARM LO-FI ELECTRIC KEYBOARD (เสียงคีย์บอร์ดเปียโนไฟฟ้า Lo-Fi นุ่มละมุน)
+    {
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(this.channelLevels.epiano, now);
+
+      const src = this._createLoopSource(this.buffers.epiano);
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1450, now);
+      lp.Q.setValueAtTime(0.55, now);
+
+      src.connect(lp);
+      lp.connect(gain);
+      gain.connect(this.soundscapeBus);
+
+      this.channels.epiano = { gain };
     }
   }
 

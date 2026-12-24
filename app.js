@@ -18,6 +18,8 @@
   ];
 
   const CHANNEL_META = [
+    { id: 'keyboard', icon: '⌨️', name: 'พิมพ์คีย์บอร์ด ASMR', desc: 'เสียงกดคีย์บอร์ดนุ่มลึก เหมือนมีเพื่อนอ่านข้างๆ' },
+    { id: 'epiano', icon: '🎶', name: 'คีย์บอร์ดเปียโน Lo-Fi', desc: 'คีย์บอร์ดไฟฟ้าโทนอุ่นนุ่มนวล สไตล์คาเฟ่' },
     { id: 'rain', icon: '🌧️', name: 'ฝนพรำริมหน้าต่าง', desc: 'เสียงฝนตกนุ่มนวล ลดความว้าวุ่น' },
     { id: 'brown', icon: '🌊', name: 'คลื่นทุ้ม Brown Noise', desc: 'กลบเสียงคุยและเสียงรบกวนรอบข้าง' },
     { id: 'wind', icon: '🍃', name: 'สายลมพัดใบไม้', desc: 'ลมธรรมชาติพัดเอื่อยเหมือนนั่งใต้ร่มไม้' },
@@ -54,7 +56,7 @@
         brainwaveType: 'alpha',
         outputMode: 'binaural',
         brainwaveVolume: 0.28,
-        channels: { rain: 0.45, brown: 0.18, wind: 0.0, fire: 0.0, stream: 0.0, pad: 0.32 },
+        channels: { rain: 0.45, brown: 0.18, wind: 0.0, fire: 0.0, stream: 0.0, pad: 0.32, keyboard: 0.0, epiano: 0.0 },
         customPresets: []
       },
       activeBookId: null,

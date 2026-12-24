@@ -1,4 +1,4 @@
-const CACHE_NAME = 'readflow-cache-v1';
+const CACHE_NAME = 'readflow-cache-v2';
 const ASSETS = [
   './',
   './index.html',
